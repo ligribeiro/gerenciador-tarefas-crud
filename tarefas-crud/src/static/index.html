@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Tarefas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .task-form {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid #e9ecef;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        .tasks-container {
+            margin-top: 30px;
+        }
+
+        .tasks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .tasks-header h2 {
+            color: #495057;
+            font-size: 1.8rem;
+        }
+
+        .task-item {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .task-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        .task-item.concluida {
+            background: #f8f9fa;
+            border-color: #28a745;
+        }
+
+        .task-item.concluida .task-title {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .task-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .task-description {
+            color: #6c757d;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .task-status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .task-status.pendente {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .task-status.concluida {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .task-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Gerenciador de Tarefas</h1>
+            <p>Organize suas atividades de forma simples e eficiente</p>
+        </div>
+
+        <div class="content">
+            <!-- Formulário para criar/editar tarefas -->
+            <div class="task-form">
+                <h3 id="form-title">Nova Tarefa</h3>
+                <div id="message-container"></div>
+                
+                <form id="task-form">
+                    <div class="form-group">
+                        <label for="titulo">Título *</label>
+                        <input type="text" id="titulo" name="titulo" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="descricao">Descrição</label>
+                        <textarea id="descricao" name="descricao" placeholder="Descreva sua tarefa..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <select id="status" name="status">
+                            <option value="pendente">Pendente</option>
+                            <option value="concluida">Concluída</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn" id="submit-btn">Criar Tarefa</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-btn" style="display: none;">Cancelar</button>
+                </form>
+            </div>
+
+            <!-- Lista de tarefas -->
+            <div class="tasks-container">
+                <div class="tasks-header">
+                    <h2>Minhas Tarefas</h2>
+                    <button class="btn btn-small" onclick="loadTasks()">🔄 Atualizar</button>
+                </div>
+                
+                <div id="tasks-list">
+                    <div class="loading">Carregando tarefas...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado da aplicação
+        let editingTaskId = null;
+
+        // URLs da API
+        const API_BASE = '/api';
+
+        // Elementos do DOM
+        const taskForm = document.getElementById('task-form');
+        const formTitle = document.getElementById('form-title');
+        const submitBtn = document.getElementById('submit-btn');
+        const cancelBtn = document.getElementById('cancel-btn');
+        const messageContainer = document.getElementById('message-container');
+        const tasksList = document.getElementById('tasks-list');
+
+        // Inicializar aplicação
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTasks();
+            setupEventListeners();
+        });
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            taskForm.addEventListener('submit', handleFormSubmit);
+            cancelBtn.addEventListener('click', cancelEdit);
+        }
+
+        // Carregar tarefas da API
+        async function loadTasks() {
+            try {
+                showLoading();
+                const response = await fetch(`${API_BASE}/tarefas`);
+                
+                if (!response.ok) {
+                    throw new Error('Erro ao carregar tarefas');
+                }
+                
+                const tasks = await response.json();
+                renderTasks(tasks);
+            } catch (error) {
+                showError('Erro ao carregar tarefas: ' + error.message);
+                tasksList.innerHTML = '<div class="error">Erro ao carregar tarefas</div>';
+            }
+        }
+
+        // Renderizar lista de tarefas
+        function renderTasks(tasks) {
+            if (tasks.length === 0) {
+                tasksList.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Nenhuma tarefa encontrada</h3>
+                        <p>Crie sua primeira tarefa usando o formulário acima!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const tasksHTML = tasks.map(task => `
+                <div class="task-item ${task.status}">
+                    <div class="task-title">${escapeHtml(task.titulo)}</div>
+                    <div class="task-description">${escapeHtml(task.descricao || 'Sem descrição')}</div>
+                    <div class="task-status ${task.status}">${task.status}</div>
+                    <div class="task-actions">
+                        <button class="btn btn-small btn-success" onclick="toggleTaskStatus(${task.id}, '${task.status}')">
+                            ${task.status === 'pendente' ? '✓ Concluir' : '↩ Reabrir'}
+                        </button>
+                        <button class="btn btn-small" onclick="editTask(${task.id})">✏ Editar</button>
+                        <button class="btn btn-small btn-danger" onclick="deleteTask(${task.id})">🗑 Excluir</button>
+                    </div>
+                </div>
+            `).join('');
+
+            tasksList.innerHTML = tasksHTML;
+        }
+
+        // Manipular envio do formulário
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(taskForm);
+            const taskData = {
+                titulo: formData.get('titulo'),
+                descricao: formData.get('descricao'),
+                status: formData.get('status')
+            };
+
+            try {
+                let response;
+                
+                if (editingTaskId) {
+                    // Atualizar tarefa existente
+                    response = await fetch(`${API_BASE}/tarefas/${editingTaskId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(taskData)
+                    });
+                } else {
+                    // Criar nova tarefa
+                    response = await fetch(`${API_BASE}/tarefas`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(taskData)
+                    });
+                }
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Erro ao salvar tarefa');
+                }
+
+                showSuccess(editingTaskId ? 'Tarefa atualizada com sucesso!' : 'Tarefa criada com sucesso!');
+                resetForm();
+                loadTasks();
+            } catch (error) {
+                showError('Erro ao salvar tarefa: ' + error.message);
+            }
+        }
+
+        // Editar tarefa
+        async function editTask(taskId) {
+            try {
+                const response = await fetch(`${API_BASE}/tarefas/${taskId}`);
+                
+                if (!response.ok) {
+                    throw new Error('Erro ao carregar tarefa');
+                }
+                
+                const task = await response.json();
+                
+                // Preencher formulário
+                document.getElementById('titulo').value = task.titulo;
+                document.getElementById('descricao').value = task.descricao || '';
+                document.getElementById('status').value = task.status;
+                
+                // Atualizar estado
+                editingTaskId = taskId;
+                formTitle.textContent = 'Editar Tarefa';
+                submitBtn.textContent = 'Atualizar Tarefa';
+                cancelBtn.style.display = 'inline-block';
+                
+                // Scroll para o formulário
+                document.querySelector('.task-form').scrollIntoView({ behavior: 'smooth' });
+            } catch (error) {
+                showError('Erro ao carregar tarefa: ' + error.message);
+            }
+        }
+
+        // Alternar status da tarefa
+        async function toggleTaskStatus(taskId, currentStatus) {
+            const newStatus = currentStatus === 'pendente' ? 'concluida' : 'pendente';
+            
+            try {
+                const response = await fetch(`${API_BASE}/tarefas/${taskId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Erro ao atualizar status');
+                }
+
+                showSuccess('Status atualizado com sucesso!');
+                loadTasks();
+            } catch (error) {
+                showError('Erro ao atualizar status: ' + error.message);
+            }
+        }
+
+        // Excluir tarefa
+        async function deleteTask(taskId) {
+            if (!confirm('Tem certeza que deseja excluir esta tarefa?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/tarefas/${taskId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    throw new Error('Erro ao excluir tarefa');
+                }
+
+                showSuccess('Tarefa excluída com sucesso!');
+                loadTasks();
+            } catch (error) {
+                showError('Erro ao excluir tarefa: ' + error.message);
+            }
+        }
+
+        // Cancelar edição
+        function cancelEdit() {
+            resetForm();
+        }
+
+        // Resetar formulário
+        function resetForm() {
+            taskForm.reset();
+            editingTaskId = null;
+            formTitle.textContent = 'Nova Tarefa';
+            submitBtn.textContent = 'Criar Tarefa';
+            cancelBtn.style.display = 'none';
+            clearMessages();
+        }
+
+        // Mostrar loading
+        function showLoading() {
+            tasksList.innerHTML = '<div class="loading">Carregando tarefas...</div>';
+        }
+
+        // Mostrar mensagem de erro
+        function showError(message) {
+            messageContainer.innerHTML = `<div class="error">${escapeHtml(message)}</div>`;
+            setTimeout(clearMessages, 5000);
+        }
+
+        // Mostrar mensagem de sucesso
+        function showSuccess(message) {
+            messageContainer.innerHTML = `<div class="success">${escapeHtml(message)}</div>`;
+            setTimeout(clearMessages, 3000);
+        }
+
+        // Limpar mensagens
+        function clearMessages() {
+            messageContainer.innerHTML = '';
+        }
+
+        // Escapar HTML para prevenir XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
